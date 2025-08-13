@@ -1,0 +1,102 @@
+GNU Project Example
+---------------------
+
+GNU Hello is an almost-trivial free software program that prints the phrase "Hello, world!" or a translation thereof to the screen.
+
+It can print the message in different formats, or print a custom message
+
+The primary purpose of the program is to serve as an example of the GNU coding standards
+
+Download the latest version of Hello World program from https://ftp.gnu.org/gnu/hello/
+
+$ tar  -xzvf  hello-*
+
+$ ./configure
+
+$ make
+
+$ make install
+
+$ man hello
+
+$ make uninstall
+
+
+Recipe for autotools package
+-----------------------------
+
+Applications that use Autotools such as autoconf and automake require
+
+	a recipe that has a source archive listed in SRC_URI
+
+	also inherit the autotools class
+
+autotools class takes care of most of the complexity of building an autotools based packages
+
+The autotools class will take care of generating the require configure, compile and install tasks
+
+SUMMARY = "GNU Helloworld application"
+LICENSE = "GPLv3+"
+LIC_FILES_CHKSUM = "file://COPYING;md5=751419260aa954499f7abaabaa882bbe"
+
+SRC_URI = "${GNU_MIRROR}/hello/hello-${PV}.tar.gz"
+
+inherit autotools
+
+
+md5sum and sha256sum
+---------------------
+
+If your SRC_URI statement includes URLs pointing to individual files fetched from a remote server other than a version control system
+
+BitBake attempts to verify the files against checksums defined in your recipe to ensure they have not been tampered with or otherwise modified since the recipe was written
+
+Two checksums are used: SRC_URI[md5sum] and SRC_URI[sha256sum]
+
+If your SRC_URI variable points to more than a single URL (excluding SCM URLs), you need to provide the md5 and sha256 checksums for each URL
+
+Eg.
+
+SRC_URI = "${DEBIAN_MIRROR}/main/a/apmd/apmd_3.2.2.orig.tar.gz;name=tarball \
+	   ${DEBIAN_MIRROR}/main/a/apmd/apmd_${PV}.diff.gz;name=patch"
+
+	   SRC_URI[tarball.md5sum] = "b1e6309e8331e0f4e6efd311c2d97fa8"
+	   SRC_URI[tarball.sha256sum] = "7f7d9f60b7766b852881d40b8ff91d8e39fccb0d1d913102a5c75a2dbb52332d"
+
+	   SRC_URI[patch.md5sum] = "57e1b689264ea80f78353519eece0c92"
+	   SRC_URI[patch.sha256sum] = "7905ff96be93d725544d0040e425c42f9c05580db3c272f11cff75b9aa89d430"
+
+
+
+
+autotools vs autotools-brokensep
+----------------------------------
+
+If the software being built by a recipe does not support using out-of-tree builds, you should have the recipe inherit the autotools-brokensep class. 
+
+out-of-tree build
+-----------------
+
+The autotools class has been changed to use a directory for building (B), which is separate from the source directory (S).
+
+This is commonly referred to as B != S, or an out-of-tree build.
+
+If the software being built is already capable of building in a directory separate from the source, you do not need to do anything.
+
+However, if the software is not capable of being built in this manner, you need to inherit autotools-brokensep instead of autotools class
+
+
+
+
+DESCRIPTION = "Simple GNU helloworld recipe"
+
+LICENSE = "GPLv3+"
+LIC_FILES_CHKSUM = "file://COPYING;md5=1ebbd3e34237af26da5dc08a4e440464"
+
+SRC_URI = "https://ftp.gnu.org/gnu/hello/hello-2.12.tar.gz"
+
+SRC_URI[md5sum] = "048d95d41f9c0bd3424bf0917f53782d"
+SRC_URI[sha256sum] = "cf04af86dc085268c5f4470fbae49b18afbc221b78096aab842d934a76bad0ab"
+
+inherit autotools-brokensep gettext
+

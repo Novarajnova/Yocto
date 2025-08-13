@@ -1,0 +1,39 @@
+Bitbake Usage:
+==============
+
+1.Bitbake command for finding the build directory of a recipe.
+        bitbake -e recipe_name | grep ^B=
+
+2.Bitbake command for finding the workdirectory of a recipe.
+        bitbake -e recipe_name | grep ^WORKDIR=
+
+3.Find the source directory of a recipe where bitbake use for compiling task.
+4.Bitbake command to create layers,add layers and remove layers.
+5.Bitbake command to compile a recipe sepeartely.
+6.Bitbake comand to clean the statecache of an particular recipe.
+
+Layers:
+=======
+
+1.Create a dummy layer through bitbake command in the source directory.
+2.Create a dummy layer manually in the source directory.
+
+
+Recipes:
+========
+
+1.write a recipe for doing arithmatic operations like addition or subtraction or division.
+2.write a recipe to add gnu package to rootfs.
+3.upload your project in git, and write a recipe to add your software package in rootfs.
+4.write a recipe to create dynamic library of some functinality and add to rootfs.
+
+
+Image:
+======
+1.create a image recipe which has minimal packages.
+
+
+
+Distro:
+=======
+

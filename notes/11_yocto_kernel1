@@ -1,0 +1,224 @@
+How does bitbake myhello picks up myhello_0.1.bb recipe?
+
+
+
+Providers
+------------
+
+What happens when you say bitbake <target>?
+--------------------------------------------
+
+1. Bitbake parses all the recipes
+2. Bitbake looks through the PROVIDES list for each of the recipe
+3. When the target matches PROVIDES list, it will build that recipe
+
+What is PROVIDES list?
+----------------------
+
+A PROVIDES list is the list of names by which the recipe can be known.
+
+By default, the PN is added automatically into the PROVIDES list.
+
+$ bitbake -e myhello | grep ^PROVIDES=
+
+What's the benefit of recipe adding names to PROVIDES list?
+-----------------------------------------------------------
+
+When a recipe uses PROVIDES, that recipe's functionality can be found under an alternative name or names other than the implicit PN name
+
+Eg. suppose a recipe named keyboard_1.0.bb contained the following:
+
+     PROVIDES += "fullkeyboard"
+
+The PROVIDES list for this recipe becomes "keyboard", which is implicit, and "fullkeyboard", which is explicit.
+
+
+
+
+PROVIDES
+------------
+
+Try:
+--------
+
+Update PROVIDES of myhello to add 'mylwl' and perform 'bitbake mylwl'
+
+Try:
+----------
+
+$ bitbake myhello1
+
+
+
+Virtual Targets
+----------------
+
+If a recipe uses PROVIDES, the additional aliases are synonyms for the recipe 
+
+aliases can be useful satisfying dependencies of other recipes during the build as specified by DEPENDS
+
+PROVIDES allow you to have virtual targets.
+
+What is Virtual Target?
+-----------------------
+
+A virtual target is a name that corresponds to some particular functionality
+
+Examples: Kernel, Bootloader, C Library
+
+Recipes that provide the functionality in question list the virtual target in PROVIDES
+
+Recipes that depend on the functionality in question can include the virtual target in DEPENDS to leave the choice of provider open
+
+Conventionally, virtual targets have names on the form "virtual/function" (e.g. "virtual/kernel").
+
+The slash is simply part of the name and has no syntactical significance.
+
+Important Point:
+--------------
+When you use a virtual provider, you do not have to "hard code" a recipe name as a build dependency
+
+You can use the DEPENDS variable to state the build is dependent on virtual/kernel for example:
+
+     DEPENDS = "virtual/kernel"
+
+During the build, the OpenEmbedded build system picks the correct recipe needed for the virtual/kernel dependency based on the PREFERRED_PROVIDER variable.
+
+
+PREFERRED_PROVIDER
+---------------------
+
+The PROVIDES list is only part of the solution for figuring out a target's recipes.
+
+Because targets might have multiple providers, BitBake needs to prioritize providers by determining provider preferences.
+
+PREFERRED_PROVIDER Determines which recipe should be given preference when multiple recipes provide the same item
+
+A common example in which a target has multiple providers is "virtual/kernel", which is on the PROVIDES list for each kernel recipe
+
+Each machine often selects the best kernel provider by using a line similar to the following in the machine configuration file:
+
+     PREFERRED_PROVIDER_virtual/kernel = "linux-yocto"
+
+
+Try
+----------
+
+Add 'PROVIDES = "mylwl"' to mygit recipe
+
+$ bitbake mylwl
+
+You will get message "Consider defining a PREFERRED_PROVIDER entry to match mylwl"
+
+PREFERRED_PROVIDER_mylwl = "myhello"
+
+
+What happens when there are two recipe with the same name and you say bitbake <target>?
+---------------------------------------------------------------------------------------
+
+PREFERRED_VERSION
+-------------------
+
+If there are multiple versions of recipes available, this variable determines which recipe should be given preference
+
+You must always suffix the variable with the PN you want to select, and you should set PV accordingly for precedence.
+
+The PREFERRED_VERSION variable supports limited wildcard use through the "%" character.
+
+You can use the character to match any number of characters, which can be useful when specifying versions that contain long revision numbers that potentially change.
+
+Here are two examples:
+
+     PREFERRED_VERSION_python = "2.7.3"
+     PREFERRED_VERSION_linux-yocto = "4.12%"
+
+Try
+-----------
+
+Copy myhello_0.1.bb to myhello_0.2.bb
+$ bitbake myhello
+
+
+
+Compatibility
+----------------
+
+A recipe is considered incompatible with the currently configured machine when either or both 
+	COMPATIBLE_MACHINE variable and 
+	COMPATIBLE_HOST variables 
+
+specify compatibility with a machine other than that of the current machine or host.
+
+
+
+COMPATIBLE_MACHINE
+-----------------
+
+A list of the machines supported by your new recipe.
+
+This variable in the example recipe is set by default to a regular expression that matches only the empty string, "(^$)"
+
+$ bitbake -e myhello | grep ^COMPATIBLE_MACHINE=
+
+You can use the variable to stop recipes from being built for machines with which the recipes are not compatible.
+
+Stopping these builds is particularly useful with kernels.
+
+For example, to support the qemux86 and qemux86-64 machines, use the following form:
+
+     COMPATIBLE_MACHINE = "qemux86|qemux86-64"
+
+Try:
+-------
+
+Modify myhello recipe to support only qemuarm
+
+COMPATIBLE_MACHINE = "qemuarm"
+
+
+Build for selected architectures only
+---------------------------------------
+
+To enable specific architectures and disallow all others:
+
+        COMPATIBLE_MACHINE = "(-)"
+        COMPATIBLE_MACHINE_x86 = "(.*)"
+        COMPATIBLE_MACHINE_x86-64 = "(.*)"
+        COMPATIBLE_MACHINE_armv6 = "(.*)"
+        COMPATIBLE_MACHINE_armv7a = "(.*)"
+
+In this case we allow x86, x86-64, armv6, and armv7, but disallow all others.
+
+To allow all architectures but turn off specific ones (a sort of "INCOMPATIBLE_MACHINE", if you will...):
+
+        COMPATIBLE_MACHINE_armv4 = "(!.*armv4).*"
+        COMPATIBLE_MACHINE_armv5 = "(!.*armv5).*"
+        COMPATIBLE_MACHINE_mips64 = "(!.*mips64).*"
+
+Here armv4, armv5, and mips64 are not allowed, but by default anything else is.
+
+
+COMPATIBLE_HOST
+----------------
+
+You can use this variable to stop recipes from being built for classes of systems with which the recipes are not compatible.
+
+The variable also helps to increase parsing speed since the build system skips parsing recipes not compatible with the current system.
+
+Try:
+----------
+
+COMPATIBLE_HOST = "qemuarm" in myhello
+
+
+
+
+
+
+
+
+
+
+
+
+

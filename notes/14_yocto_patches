@@ -1,0 +1,44 @@
+Patching the source for a recipe
+---------------------------------
+
+Advantage of Yocto is that everything is build from source
+
+It's fairly easy to make changes to anything that gets built
+
+As part of building a recipe, OE creates a tmp/work/<architecture>/<recipe>/<version> directory, known as the "work directory". 
+
+This is where all of the work done to build a recipe takes place.
+
+A subdirectory contains the source of the recipe named <recipename>-<version> or "git" (depending on how the fetched source is provided)
+
+The temptation is to simply make changes here and then recompile, but there are several reasons why that's not a good idea:
+
+1.You can easily lose your changes if you're not careful e.g. running bitbake -c clean will wipe the directory out
+
+2. You have to force compilation as the build system doesn't know that you've made any changes
+
+bitbake -c compile <recipe> -f
+
+
+Patches
+---------------
+
+Patches can be easily created using Git
+
+If you download the third-party source code as a Git repository, this is definitely the easiest solution
+
+After downloading the repository, make the required changes to the code, and add these changes to the repository as a new commit
+
+You can then tell Git to make a patch file.
+
+If all the changes are contained within a single additional commit, you can use the following command:
+
+~$ git show HEAD > my-patch.patch
+~$ git format-patch -1
+
+These generated patches should be bundled with your recipe files.
+
+Patches should always be in a sub-directory of where the recipe lives.
+
+Yocto will automatically apply these patches when it needs to build your recipe.
+

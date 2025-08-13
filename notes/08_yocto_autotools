@@ -1,0 +1,218 @@
+Makefiles Problems
+-------------------
+
+Make allows people to generate executables easily based on source code.
+
+Advantage: 
+
+	allows for faster builds
+	keeps track of source files that haven’t changed since last time a build was run
+	skips unnecessary steps
+
+Disadvantage:
+
+	Difficult to make a software program portable
+	If you need to build the same program on a different platform, Makefile needs to be tweaked to work on that platform
+	the C compiler differs from system to system
+	certain library functions are missing on some systems; 
+	header files may have different names
+
+One way to handle this is to write conditional code, with code blocks selected by means of preprocessor directives (#ifdef)
+	but because of the wide variety of build environments this approach quickly becomes unmanageable
+	Autotools is designed to address this problem more manageably.
+
+
+Autotools
+-----------
+
+GNU autotools family is a collection of utilities designed to assist application and library developers in making their source code portable across a variety of many unix like systems.
+
+It can be used both for 
+	building native programs on the build machine and 
+	also for cross-compiling to other architectures.
+
+
+Autotools is frequently the brains behind the typical
+
+$./configure
+$make
+$make install
+
+It is made up of many tools
+Primary tools:
+
+	automake
+	autoconf
+	make
+
+GNU projects require a minimum set of files to be included with project:
+	README, INSTALL, COPYING, THANKS, NEWS, AUTHORS and ChangeLog
+
+The autotools will generate starting versions of some of these files for you
+
+
+Autotools
+-----------
+
+Step1 : Configuration (./configure)
+
+	The configure script is responsible for getting ready to build the software on your specific system
+
+	It makes sure all of the dependencies for the rest of the build and install process are available
+
+	programs often written in C, usually need a C compiler to build them.
+
+	In these cases the configure script will establish that your system does indeed have a C compiler, and find out what it’s called and where to find it.
+
+Step2 : Build (make)
+
+	Once configure has done its job, we can invoke make to build the software.
+	
+	This runs a series of tasks defined in a Makefile to build the finished program from its source code.
+
+	Makefile comes with a template called Makefile.in and the configure script produces a customised Makefile specific to your system.
+	
+Step3 : Install (make install)
+
+	make install command will copy the built program, and its libraries and documentation, to the correct locations.
+
+	program’s binary will be copied to a directory on your PATH
+
+	program’s manual page will be copied to a directory on your MANPATH
+
+
+
+Hello World of Autotools
+------------------------
+
+Step1 : Create a file called configure.ac
+
+This file is read by both autoconf (to create configure) and automake (to create the various Makefile.in)
+
+It contains a series of M4 macros that will be expanded as shell code to finally form the configure script
+
+The macros prefixed with AC_ are Autoconf macros,
+
+The macros that start with AM_ are Automake macros
+
+Basic configure.ac file
+-------------------------
+AC_INIT([myhello], [1.0], [training.phytec@gmail.com])
+AM_INIT_AUTOMAKE
+AC_OUTPUT
+
+AC_INIT:
+Every configure script must call AC_INIT before doing anything else that produces output.
+
+Prototype: AC_INIT (package, version, [bug-report], [tarname], [url])
+
+AC_INIT takes in as parameters
+	name of the package
+	its version number and
+	a contact address for bug-reports about the package
+
+You can check this address by running ./configure --help
+
+AM_INIT_AUTOMAKE
+	Initializes automake for this project
+
+AC_OUTPUT: 
+	Every configure.ac, should finish by calling AC_OUTPUT.
+
+Command:
+------------
+
+Now we’ve written our config files, we can run autotools and generate the finished configure script and Makefile.in template.
+
+First, we need to generate an m4 environment for autotools to use:
+
+$aclocal
+
+Now we can run autoconf to turn our configure.ac into a configure script, and automake to turn our Makefile.am into a Makefile.in:
+
+$ autoconf
+$ automake --add-missing
+
+or
+
+$ autoreconf --install
+
+autoconf generates the configure script from various input files, some of which are created using other tools like aclocal, automake, etc
+
+autoreconf is a helper that knows how to call all these tools in the right order
+
+aclocal # Set up an m4 environment
+autoconf # Generate configure from configure.ac
+automake --add-missing # Generate Makefile.in from Makefile.am
+./configure # Generate Makefile from Makefile.in
+
+
+
+Hello World autotools
+---------------------
+Next, we need to tell autoconf about the dependencies our configure script needs to look for
+In this case, the configure script only needs to look for a C compiler.
+
+configure.ac
+----------------
+AC_PROG_CC
+AC_CONFIG_FILES([
+ Makefile
+])
+
+
+The AC_PROG_CC line causes the configure script to search for a C compiler and define the variable CC with its name
+
+If there were other dependencies, then we’d use other m4 macros here to discover them;
+
+Makefile.am file
+-------------------
+
+Makefile.am contain Automake instructions
+
+Our configure script will expect a Makefile.in file that it can substitute all of those system-specific variables into
+
+Makefile.in template is very long and complex. 
+
+So instead of writing it by hand, we write a shorter Makefile.am file, which automake will use to generated the Makefile.in for us
+
+bin_PROGRAMS = myhello
+myhello_SOURCES = userprog.c
+
+
+bin_PROGRAMS = myhello
+----------------------
+
+The PROGRAMS suffix is called a primary
+The bin prefix tells automake that the file listed here should be installed to the directory defined by the variable bindir.
+
+myhello_SOURCES = userprog.c
+-----------------------------
+Since we’ve defined a PROGRAM, we need to tell automake where to find its source files
+In this case, the prefix is the name of the program these source files build
+
+
+Generate a tarball
+------------------
+
+Makefile contains all kinds of interesting targets, including one to build a tarball of the project containing all of the files we need to distribute
+
+./configure
+make dist
+
+Install on the target
+---------------------
+
+$ make install
+
+Uninstall
+-------------
+
+$ make uninstall
+
+
+
+
+
+
+

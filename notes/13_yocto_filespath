@@ -1,0 +1,65 @@
+Understanding file searching paths
+----------------------------------
+
+When a file (a patch or a generic file) is included in SRC_URI, Bitbake searches for FILESPATH and FILESEXTRAPATH variables.
+
+The default value for the FILESPATH variable is defined in the base.bbclass class found in meta/classes
+
+FILESPATH = "${@base_set_filespath(["${FILE_DIRNAME}/${BP}", "${FILE_DIRNAME}/${BPN}", "${FILE_DIRNAME}/files"], d)}"
+
+The value is a colon-separated list of directories that are searched left-to-right in order.
+
+The default setting is to look in the following locations:
+
+	<recipe>-<version>
+	<recipe>
+	<files>
+
+
+$ bitbake -e myhello | grep ^FILESPATH=
+
+Note:  Do not hand-edit the FILESPATH variable
+
+
+FILESOVERRIDES
+---------------
+
+Custom paths and files can be added using FILESEXTRAPATHS and FILESOVERRIDES.
+
+The FILESPATH variable is automatically extended using the overrides from the FILESOVERRIDES variable.
+
+FILESOVERRIDES = "${MACHINEOVERRIDES}:${DISTROOVERRIDES}"
+
+$ bitbake -e myhello | grep ^FILESOVERRIDES=
+
+
+You can take advantage of this searching behavior in useful ways. 
+
+Try: Change the MACHINE  in local.conf and check FILESOVERRIDES value
+
+For example, you want to have different defconfigs for different Machines
+
+     files/defconfig
+     files/MACHINEA/defconfig
+     files/MACHINEB/defconfig
+
+SRC_URI = "file://defconfig"
+
+When MACHINE = MACHINEA build system uses files from files/MACHINEA.
+When MACHINE = MACHINEB build system uses files from files/MACHINEB.
+For other machines, it will uses files/defconfig
+
+
+
+FILESEXTRAPATHS
+----------------
+
+Extends the search path the OpenEmbedded build system uses when looking for files and patches as it processes recipes and append files.
+
+FILESEXTRAPATHS_prepend := "${THISDIR}:"
+
+THISDIR		The directory in which the file BitBake is currently parsing is located.
+
+Best practices dictate that you accomplish this by using FILESEXTRAPATHS from within a .bbappend file and that you prepend paths as follows:
+
+FILESEXTRAPATHS_prepend := "${THISDIR}/${PN}:"
